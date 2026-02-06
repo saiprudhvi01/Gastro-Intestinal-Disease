@@ -1,0 +1,172 @@
+{
+  "image": "/home/sai-prudhvi-bodempudi/Downloads/archive/Gastrovision/Colon polyps/003ab8b5-cf6d-442a-849d-80ddf0d1edaf.jpg",
+  "top_class": "Colon polyps",
+  "top_probability": 0.9812340140342712,
+  "is_normal": false,
+  "predictions": [
+    {
+      "class": "Accessory tools",
+      "probability": 0.014266008511185646,
+      "yes": false,
+      "group": "other"
+    },
+    {
+      "class": "Angiectasia",
+      "probability": 8.613757927378174e-06,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Barretts esophagus",
+      "probability": 3.330023190528664e-08,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Blood in lumen",
+      "probability": 2.2268295651883818e-05,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Cecum",
+      "probability": 3.376883057626401e-07,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Colon diverticula",
+      "probability": 3.324758836242836e-06,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Colon polyps",
+      "probability": 0.9812340140342712,
+      "yes": true,
+      "group": "disease"
+    },
+    {
+      "class": "Colorectal cancer",
+      "probability": 0.0015907356282696128,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Duodenal bulb",
+      "probability": 1.1163465529762107e-07,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Dyed-lifted-polyps",
+      "probability": 0.0001568593579577282,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Dyed-resection-margins",
+      "probability": 4.021884251415031e-06,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Erythema",
+      "probability": 2.2610956875723787e-06,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Esophageal varices",
+      "probability": 9.81798280008661e-07,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Esophagitis",
+      "probability": 3.301659603494045e-07,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Gastric polyps",
+      "probability": 7.458159234374762e-05,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Gastroesophageal_junction_normal z-line",
+      "probability": 7.693357702009962e-07,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Ileocecal valve",
+      "probability": 2.1964891857351176e-05,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Mucosal inflammation large bowel",
+      "probability": 3.986592219007434e-06,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Normal esophagus",
+      "probability": 2.3837002061100065e-07,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Normal mucosa and vascular pattern in the large bowel",
+      "probability": 0.0002660598838701844,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Normal stomach",
+      "probability": 2.0110524019401055e-06,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Pylorus",
+      "probability": 8.818989272185718e-07,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Resected polyps",
+      "probability": 0.0009634042507968843,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Resection margins",
+      "probability": 0.0013706597965210676,
+      "yes": false,
+      "group": "disease"
+    },
+    {
+      "class": "Retroflex rectum",
+      "probability": 1.6843420098666684e-06,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Small bowel_terminal ileum",
+      "probability": 3.6488113437371794e-06,
+      "yes": false,
+      "group": "normal"
+    },
+    {
+      "class": "Ulcer",
+      "probability": 1.814008214751084e-07,
+      "yes": false,
+      "group": "disease"
+    }
+  ],
+  "gradcam_overlay": "outputs/gradcam_overlay.jpg",
+  "gradcam_heatmap": "outputs/gradcam_heatmap.jpg"
+}

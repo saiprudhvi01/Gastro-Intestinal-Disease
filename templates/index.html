@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Gastrovision - Home{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 0;">
+    <h1
+        style="font-size: 3.5rem; margin-bottom: 1.5rem; background: var(--primary-gradient); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+        AI-Powered Disease Detection
+    </h1>
+    <p style="font-size: 1.25rem; color: var(--text-secondary); max-width: 700px; margin: 0 auto 3rem;">
+        Advanced deep learning analysis for gastrointestinal endoscopy images.
+        Detects 27 different conditions with high precision.
+    </p>
+
+    <div class="grid" style="max-width: 900px; margin: 0 auto; gap: 2rem;">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">👩‍⚕️</div>
+            <h3>For Doctors</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Streamline your diagnosis workflow with AI assistance and patient management tools.
+            </p>
+            {% if current_user.is_authenticated and current_user.role == 'doctor' %}
+            <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-primary" style="width: 100%">Go to Dashboard</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="width: 100%">Doctor Login</a>
+            {% endif %}
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">👤</div>
+            <h3>For Patients</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Upload your medical images for instant analysis and improved health insights.
+            </p>
+            {% if current_user.is_authenticated and current_user.role == 'patient' %}
+            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-primary" style="width: 100%">Go to Dashboard</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="width: 100%">Patient Login</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

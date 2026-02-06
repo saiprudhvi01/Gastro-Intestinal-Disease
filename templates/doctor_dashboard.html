@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard - Gastrovision{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Dr. {{ doctor.last_name }}'s Portal</h2>
+            <p class="text-secondary">{{ doctor.specialization }} | {{ doctor.hospital }}</p>
+        </div>
+        <div>
+            <span class="badge badge-info">{{ patients|length }} Active Patients</span>
+        </div>
+    </div>
+
+    <div class="grid" style="margin-bottom: 2rem;">
+        <div class="card card-highlight">
+            <h3>Total Patients</h3>
+            <div style="font-size: 3rem; font-weight: 800;">{{ patients|length }}</div>
+        </div>
+        <div class="card">
+            <h3>Recent Scans</h3>
+            <div style="font-size: 3rem; font-weight: 800; color: var(--primary-color);">{{ recent_predictions|length }}
+            </div>
+        </div>
+        <div class="card">
+            <h3>Pending Messages</h3>
+            <div style="font-size: 3rem; font-weight: 800; color: var(--warning-color);">0</div>
+            <!-- Placeholder for actual message count -->
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Recent Patient Activity</h3>
+        {% if recent_predictions %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Patient ID</th>
+                        <th>Scan Result</th>
+                        <th>Confidence</th>
+                        <th>Condition Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in recent_predictions %}
+                    <tr>
+                        <td>{{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>Patient #{{ pred.patient_id }}</td>
+                        <td>
+                            <span class="badge {{ 'badge-success' if pred.is_normal else 'badge-danger' }}">
+                                {{ pred.top_class }}
+                            </span>
+                        </td>
+                        <td>{{ (pred.top_probability * 100)|round(1) }}%</td>
+                        <td>
+                            {% if pred.is_normal %}
+                            <span style="color: var(--success-color);">Normal</span>
+                            {% else %}
+                            <span style="color: var(--danger-color);">Disease</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">No recent activity found.</div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Patient Directory</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>History</th>
+                        <th>Contact</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in patients %}
+                    <tr>
+                        <td><strong>{{ p.first_name }} {{ p.last_name }}</strong></td>
+                        <td>
+                            <script>
+                                document.write(new Date().getFullYear() - new Date('{{ p.date_of_birth }}').getFullYear())
+                            </script> yrs
+                        </td>
+                        <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ p.medical_history or 'None' }}
+                        </td>
+                        <td>{{ p.phone }}</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;"
+                                onclick="viewPatientDetails('{{ p.id }}')">View Details</button>
+                            <button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;"
+                                onclick="sendMessage('{{ p.user_id }}')">Send Message</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Message Modal -->
+<div id="messageModal" class="modal">
+    <div class="modal-content">
+        <h3>Send Message to Patient</h3>
+        <form id="messageForm">
+            <input type="hidden" id="patient_user_id" name="receiver_id">
+            <div class="form-group">
+                <label for="message_content" class="form-label">Message</label>
+                <textarea id="message_content" name="content" class="form-control" rows="4" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeMessageModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Send Message</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Patient Details Modal -->
+<div id="patientDetailsModal" class="modal">
+    <div class="modal-content">
+        <div id="patientDetailsContent">
+            <!-- Patient details will be loaded here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closePatientDetailsModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function sendMessage(patientUserId) {
+        document.getElementById('patient_user_id').value = patientUserId;
+        document.getElementById('messageModal').style.display = 'block';
+    }
+
+    function closeMessageModal() {
+        document.getElementById('messageModal').style.display = 'none';
+        document.getElementById('messageForm').reset();
+    }
+
+    function viewPatientDetails(patientId) {
+        fetch(`/doctor/patient_details/${patientId}`)
+            .then(response => response.json())
+            .then(data => {
+                const content = `
+                <h3>Patient Details</h3>
+                <div style="display: grid; gap: 1rem;">
+                    <div><strong>Name:</strong> ${data.first_name} ${data.last_name}</div>
+                    <div><strong>Date of Birth:</strong> ${data.date_of_birth}</div>
+                    <div><strong>Age:</strong> ${data.age}</div>
+                    <div><strong>Phone:</strong> ${data.phone}</div>
+                    <div><strong>Address:</strong> ${data.address || 'Not provided'}</div>
+                    <div><strong>Medical History:</strong> ${data.medical_history || 'None'}</div>
+                    <div><strong>Total Predictions:</strong> ${data.total_predictions}</div>
+                    <div><strong>Last Prediction:</strong> ${data.last_prediction || 'None'}</div>
+                </div>
+            `;
+                document.getElementById('patientDetailsContent').innerHTML = content;
+                document.getElementById('patientDetailsModal').style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error loading patient details');
+            });
+    }
+
+    function closePatientDetailsModal() {
+        document.getElementById('patientDetailsModal').style.display = 'none';
+    }
+
+    // Handle message form submission
+    document.getElementById('messageForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        fetch('/doctor/send_message', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Message sent successfully!');
+                    closeMessageModal();
+                } else {
+                    alert('Error sending message: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error sending message');
+            });
+    });
+
+    // Close modals when clicking outside
+    window.onclick = function (event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Gastrovision{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <div class="card glass-panel">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 class="text-gradient" style="font-size: 2.5rem;">Create Account</h1>
+            <p class="text-secondary">Join Gastrovision today</p>
+        </div>
+
+        <form method="POST">
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" name="email" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="role" class="form-label">I am a...</label>
+                <select id="role" name="role" class="form-control" onchange="toggleRoleFields()" required>
+                    <option value="">Select Role</option>
+                    <option value="patient">Patient</option>
+                    <option value="doctor">Doctor</option>
+                </select>
+            </div>
+
+            <!-- Common Fields -->
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input type="text" id="first_name" name="first_name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-control">
+            </div>
+
+            <!-- Patient Specific -->
+            <div id="patient-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="dob" class="form-label">Date of Birth</label>
+                    <input type="date" id="dob" name="dob" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="address" class="form-label">Address</label>
+                    <textarea id="address" name="address" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="medical_history" class="form-label">Medical History</label>
+                    <textarea id="medical_history" name="medical_history" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+
+            <!-- Doctor Specific -->
+            <div id="doctor-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="license_number" class="form-label">Medical License Number</label>
+                    <input type="text" id="license_number" name="license_number" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="specialization" class="form-label">Specialization</label>
+                    <input type="text" id="specialization" name="specialization" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="hospital" class="form-label">Hospital/Clinic</label>
+                    <input type="text" id="hospital" name="hospital" class="form-control">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; justify-content: center; margin-top: 1rem;">
+                Register Account
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <p class="text-secondary">
+                Already have an account? <a href="{{ url_for('login') }}" style="font-weight: 600;">Login here</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleRoleFields() {
+        const role = document.getElementById('role').value;
+        const patientFields = document.getElementById('patient-fields');
+        const doctorFields = document.getElementById('doctor-fields');
+        const dobInput = document.getElementById('dob');
+        const licenseInput = document.getElementById('license_number');
+
+        // Reset display
+        patientFields.style.display = 'none';
+        doctorFields.style.display = 'none';
+
+        // Remove required attributes initially
+        dobInput.removeAttribute('required');
+        licenseInput.removeAttribute('required');
+
+        if (role === 'patient') {
+            patientFields.style.display = 'block';
+            patientFields.classList.add('animate-fade-in');
+            dobInput.setAttribute('required', '');
+        } else if (role === 'doctor') {
+            doctorFields.style.display = 'block';
+            doctorFields.classList.add('animate-fade-in');
+            licenseInput.setAttribute('required', '');
+        }
+    }
+</script>
+{% endblock %}

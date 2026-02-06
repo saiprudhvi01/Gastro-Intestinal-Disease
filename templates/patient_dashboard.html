@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard - Gastrovision{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2>Welcome, {{ patient.first_name }}</h2>
+            <p class="text-secondary">Manage your scans and view results</p>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="analyze">🔍 Analyze</button>
+            <button class="tab-btn" data-tab="history">📊 History</button>
+            <button class="tab-btn" data-tab="messages">💬 Messages</button>
+            <button class="tab-btn" data-tab="settings">⚙️ Settings</button>
+        </div>
+    </div>
+
+    <!-- Analyze Tab -->
+    <div id="analyze" class="tab-content active">
+        <div class="upload-area" id="drop-zone">
+            <div class="upload-icon">📤</div>
+            <h3>Upload Medical Image</h3>
+            <p class="text-secondary" style="margin-bottom: 1.5rem;">Drag and drop or click to select</p>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Select Image</button>
+        </div>
+
+        <div style="margin-bottom: 2rem; max-width: 400px; margin: 0 auto 2rem;">
+            <label class="form-label" style="text-align: center;">Detection Sensitivity</label>
+            <input type="range" id="thresholdSlider" min="0.1" max="0.9" step="0.1" value="0.5"
+                style="width: 100%; accent-color: var(--primary-color);">
+            <div style="text-align: center; color: var(--text-secondary); margin-top: 0.5rem;">
+                Threshold: <span id="thresholdValue">0.5</span>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <button class="btn btn-primary" onclick="upload()" id="analyzeBtn">Start Analysis</button>
+            <button class="btn btn-secondary" onclick="clearResults()" id="clearBtn">Clear</button>
+        </div>
+
+        <div id="result" style="margin-top: 2rem;"></div>
+    </div>
+
+    <!-- History Tab -->
+    <div id="history" class="tab-content">
+        <h3>Previous Analyses</h3>
+        {% if predictions %}
+        <div class="grid" style="margin-top: 1.5rem;">
+            {% for prediction in predictions %}
+            <div class="card" style="padding: 1.5rem; margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <span class="badge {{ 'badge-success' if prediction.is_normal else 'badge-danger' }}">
+                        {{ 'Normal' if prediction.is_normal else 'Disease Detected' }}
+                    </span>
+                    <small class="text-secondary">{{ prediction.created_at.strftime('%Y-%m-%d')
+                        }}</small>
+                </div>
+                <h4>{{ prediction.top_class }}</h4>
+                <p class="text-secondary" style="margin-bottom: 0.5rem;">
+                    Confidence: {{ (prediction.top_probability * 100)|round(1) }}%
+                </p>
+                <small class="text-secondary">{{ prediction.image_filename }}</small>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">No analysis history found. Start by uploading an image.</div>
+        {% endif %}
+    </div>
+
+    <!-- Messages Tab -->
+    <div id="messages" class="tab-content">
+        <h3>Messages from Doctor</h3>
+        {% if messages %}
+        {% for message in messages %}
+        <div class="card {{ '' if message.is_read else 'alert-warning' }}"
+            style="padding: 1.5rem; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <strong>{{ message.subject }}</strong>
+                <small>{{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            </div>
+            <p>{{ message.content }}</p>
+            {% if not message.is_read %}
+            <a href="{{ url_for('mark_message_read', message_id=message.id) }}" class="btn btn-secondary"
+                style="margin-top: 1rem; font-size: 0.8rem; padding: 0.4rem 0.8rem;">Mark as Read</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="alert alert-info" style="margin-top: 1rem;">No new messages.</div>
+        {% endif %}
+        <a href="{{ url_for('messages') }}" class="btn btn-secondary" style="margin-top: 1rem;">View All Messages</a>
+    </div>
+
+    <!-- Settings Tab -->
+    <div id="settings" class="tab-content">
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+            <div>
+                <h3>Personal Information</h3>
+                <div style="margin-top: 1rem;">
+                    <p><strong>Name:</strong> {{ patient.first_name }} {{ patient.last_name }}</p>
+                    <p><strong>DOB:</strong> {{ patient.date_of_birth.strftime('%Y-%m-%d') }}</p>
+                    <p><strong>Phone:</strong> {{ patient.phone or 'N/A' }}</p>
+                    <p><strong>Address:</strong> {{ patient.address or 'N/A' }}</p>
+                </div>
+            </div>
+            <div>
+                <h3>Medical Profile</h3>
+                <div style="margin-top: 1rem;">
+                    <p><strong>History:</strong> {{ patient.medical_history or 'None recorded' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentThreshold = 0.5;
+
+    // Interactions
+    document.getElementById('thresholdSlider').addEventListener('input', (e) => {
+        currentThreshold = e.target.value;
+        document.getElementById('thresholdValue').innerText = currentThreshold;
+    });
+
+    const dropZone = document.getElementById('drop-zone');
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('active');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('active');
+        const files = e.dataTransfer.files;
+        if (files.length) {
+            document.getElementById('fileInput').files = files;
+            // Visual feedback
+            dropZone.querySelector('p').innerText = `Selected: ${files[0].name}`;
+        }
+    });
+
+    document.getElementById('fileInput').addEventListener('change', function () {
+        if (this.files.length) {
+            dropZone.querySelector('p').innerText = `Selected: ${this.files[0].name}`;
+        }
+    });
+
+    async function upload() {
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+        if (!file) {
+            alert('Please select a file first');
+            return;
+        }
+
+        const btn = document.getElementById('analyzeBtn');
+        btn.disabled = true;
+        btn.innerHTML = 'Analyzing...';
+
+        document.getElementById('result').innerHTML = `
+            <div style="text-align: center; padding: 2rem;">
+                <div style="font-size: 2rem; margin-bottom: 1rem;">⏳</div>
+                <h3>Processing Image</h3>
+                <p>Please wait while our AI analyzes your scan...</p>
+            </div>
+        `;
+
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('threshold', currentThreshold);
+
+        try {
+            const response = await fetch('/predict', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            displayResults(data);
+        } catch (e) {
+            document.getElementById('result').innerHTML = `<div class="alert alert-error">Error: ${e.message}</div>`;
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Start Analysis';
+        }
+    }
+
+    function displayResults(data) {
+        console.log(data);
+        const isNormal = data.is_normal;
+
+        // Use alert classes for styling result box
+        const resultClass = isNormal ? 'alert-success' : 'alert-error';
+        const resultTitleClass = isNormal ? 'text-success' : 'text-danger';
+
+        let html = `
+            <div class="card animate-fade-in ${resultClass}" style="border: 2px solid currentColor;">
+                <h2 style="color: inherit;">
+                    ${isNormal ? '✅ No Disease Detected' : `⚠️ Disease Detected: ${data.top_class}`}
+                </h2>
+                <p style="font-size: 1.2rem; font-weight: bold;">Confidence: ${(data.top_probability * 100).toFixed(1)}%</p>
+                
+                ${!isNormal && data.disease_info ? `
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,0.1);">
+                        <strong>Medical Info:</strong> ${data.disease_info}
+                    </div>
+                ` : ''}
+            </div>
+
+            <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem;">
+                <div>
+                    <h4>Original</h4>
+                    <img src="/image/original?t=${Date.now()}" style="width: 100%; border-radius: 12px; border: 1px solid var(--glass-border);">
+                </div>
+                <div>
+                    <h4>Overlay</h4>
+                    <img src="/image/overlay?t=${Date.now()}" style="width: 100%; border-radius: 12px; border: 1px solid var(--glass-border);">
+                </div>
+                <div>
+                    <h4>Heatmap</h4>
+                    <img src="/image/heatmap?t=${Date.now()}" style="width: 100%; border-radius: 12px; border: 1px solid var(--glass-border);">
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 2rem;">
+                <h3>Detailed Analysis</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Condition</th>
+                                <th>Probability</th>
+                                <th>Status</th>
+                                <th>Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.predictions.map(p => `
+                                <tr style="${p.yes ? 'background: rgba(245, 101, 101, 0.1); font-weight: bold;' : ''}">
+                                    <td>${p.class}</td>
+                                    <td>${(p.probability * 100).toFixed(1)}%</td>
+                                    <td>
+                                        <span class="badge ${p.yes ? 'badge-danger' : 'badge-info'}">
+                                            ${p.yes ? 'DETECTED' : 'Not Detected'}
+                                        </span>
+                                    </td>
+                                    <td>${p.group}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        document.getElementById('result').innerHTML = html;
+    }
+
+    function clearResults() {
+        document.getElementById('result').innerHTML = '';
+        document.getElementById('fileInput').value = '';
+        document.getElementById('drop-zone').querySelector('p').innerText = 'Drag and drop or click to select';
+    }
+</script>
+{% endblock %}

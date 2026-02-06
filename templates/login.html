@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Gastrovision{% endblock %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 2rem auto;">
+    <div class="card glass-panel">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 class="text-gradient" style="font-size: 2.5rem;">Welcome Back</h1>
+            <p class="text-secondary">Sign in to access your account</p>
+        </div>
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="• • • • • • • •"
+                    required>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; justify-content: center; margin-top: 1rem;">
+                Sign In ➜
+            </button>
+        </form>
+
+        <div
+            style="text-align: center; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--glass-border);">
+            <p class="text-secondary">
+                Don't have an account? <a href="{{ url_for('register') }}" style="font-weight: 600;">Register here</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
