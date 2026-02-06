@@ -63,8 +63,8 @@ Thumbs.db
 *.pkl
 *.pickle
 
-# Large datasets
-outputs/prediction_split/
+# Large datasets (commented out to include prediction_split)
+# outputs/prediction_split/
 outputs/gradcam_*.jpg
 outputs/prediction_*.jpg
 
